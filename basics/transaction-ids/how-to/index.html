@@ -13,16 +13,16 @@
     <meta property="og:description" content="Run a local check for v5, v6 and v7 transactions. Replay all four transactions from one Bonsai testnet block." />
     <meta property="og:url" content="https://appliedzcash.com/basics/transaction-ids/how-to/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta property="og:image" content="https://appliedzcash.com/images/og.png" />
+    <meta property="og:image" content="https://appliedzcash.com/images/og/transaction-ids-how-to.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Applied Zcash: build apps on Zcash" />
-    <meta name="twitter:image:alt" content="Applied Zcash: build apps on Zcash" />
+    <meta property="og:image:alt" content="How to check your transaction parser before NU8. Applied Zcash." />
+    <meta name="twitter:image:alt" content="How to check your transaction parser before NU8. Applied Zcash." />
     <meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1011" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="../../../images/mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="../../../images/apple-touch-icon.png" />
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to check your transaction parser before NU8", "description": "Run a local check for v5, v6 and v7 transactions. Replay all four transactions from one Bonsai testnet block.", "url": "https://appliedzcash.com/basics/transaction-ids/how-to/", "inLanguage": "en", "about": {"@type": "Thing", "name": "Zcash", "sameAs": "https://en.wikipedia.org/wiki/Zcash"}, "isPartOf": {"@type": "WebSite", "name": "Applied Zcash", "url": "https://appliedzcash.com/"}, "image": "https://appliedzcash.com/images/og.png", "author": {"@type": "Person", "name": "Zk-nd3r", "url": "https://github.com/Zk-nd3r"}, "publisher": {"@type": "Organization", "name": "Applied Zcash", "url": "https://appliedzcash.com/", "logo": "https://appliedzcash.com/images/apple-touch-icon.png", "sameAs": ["https://github.com/appliedzcash"]}, "license": "https://creativecommons.org/publicdomain/zero/1.0/"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to check your transaction parser before NU8", "description": "Run a local check for v5, v6 and v7 transactions. Replay all four transactions from one Bonsai testnet block.", "url": "https://appliedzcash.com/basics/transaction-ids/how-to/", "inLanguage": "en", "about": {"@type": "Thing", "name": "Zcash", "sameAs": "https://en.wikipedia.org/wiki/Zcash"}, "isPartOf": {"@type": "WebSite", "name": "Applied Zcash", "url": "https://appliedzcash.com/"}, "image": "https://appliedzcash.com/images/og/transaction-ids-how-to.png", "author": {"@type": "Person", "name": "Zk-nd3r", "url": "https://github.com/Zk-nd3r"}, "publisher": {"@type": "Organization", "name": "Applied Zcash", "url": "https://appliedzcash.com/", "logo": "https://appliedzcash.com/images/apple-touch-icon.png", "sameAs": ["https://github.com/appliedzcash"]}, "license": "https://creativecommons.org/publicdomain/zero/1.0/"}</script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Basics", "item": "https://appliedzcash.com/basics/"}, {"@type": "ListItem", "position": 2, "name": "Transaction IDs", "item": "https://appliedzcash.com/basics/transaction-ids/"}, {"@type": "ListItem", "position": 3, "name": "How-to", "item": "https://appliedzcash.com/basics/transaction-ids/how-to/"}]}</script>
     <link rel="preload" href="../../../fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../../../styles/main.css" />
@@ -38,12 +38,16 @@
       <nav aria-label="Breadcrumb">
         <a href="../../">Basics</a> / <a href="../">Transaction IDs</a> / <span aria-current="page">How-to</span>
       </nav>
+      <nav class="topic-tabs" aria-label="Transaction IDs pages">
+        <a href="../">Explanation</a>
+        <a href="./" aria-current="page">How-to</a>
+      </nav>
       <p class="kicker">How-to</p>
       <h1>How to check your transaction parser before NU8</h1>
       <p class="lede">Check that your wallet or indexer can read v5 and v6 transactions as well as v7 transactions.</p>
 
       <h2 id="requirements">What you need</h2>
-      <p>Use Git, Rust 1.89 or later, and Python 3. The first build needs an internet connection. The checks run offline.</p>
+      <p>Use Git, Rust 1.89 or later, and Python 3. Connect to the internet for the first build. The checks run offline.</p>
 
       <h2 id="run">1. Run the check</h2>
       <p>Get the replay kit at the revision used in this guide. Then build the reference checker.</p>
@@ -74,7 +78,7 @@ cargo build --locked --manifest-path nu8-txid/Cargo.toml</code></pre>
         Run the same command with the path to your adapter in place of the reference checker.
         Compare its report with the results in step 2.
       </p>
-      <p>Use a validating node separately to check that a transaction follows the consensus rules.</p>
+      <p>Use a validating node to check a transaction against the consensus rules.</p>
       <p class="edit"><a href="https://github.com/appliedzcash/appliedzcash.com/blob/main/basics/transaction-ids/how-to/index.html">Change this page on GitHub</a></p>
     </main>
     <footer>
