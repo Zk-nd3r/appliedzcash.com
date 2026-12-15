@@ -43,12 +43,19 @@
         <a href="tutorial/">Tutorial</a>
         <a href="reference/">Reference</a>
       </nav>
-      <p class="kicker">Pattern</p>
+      <p class="kicker">Pattern · Draft spec</p>
       <h1>Canonical action pairing</h1>
       <p class="lede">
         A builder uses a keyed sort to put the spends and the outputs of a bundle in order. The pairs of spends and
         outputs are the result of the sort. Thus, each build of the same transaction has the same note commitments.
       </p>
+      <div class="notice caution">
+        <p class="notice-title">Caution</p>
+        <p>
+          The spec of this pattern is a draft ZIP. The draft is not published, and its formats can change. See
+          <a href="reference/#spec">Spec</a> and <a href="../#status">Status</a>.
+        </p>
+      </div>
 
       <h2 id="problem">Problem</h2>
       <p>
@@ -196,6 +203,7 @@
       <h2 id="other-pages">Other pages of this pattern</h2>
       <ul>
         <li id="demo"><strong>Demo.</strong> The <a href="tutorial/">tutorial</a> has the demo: rebuild a bundle with canonical pairing and with standard pairing. The demo has the part <a id="build-title" href="tutorial/#build-title">Bundle</a>.</li>
+        <li id="trusted-for"><strong>You trust.</strong> Each holder of the pairing key <code>k</code>, for privacy. A holder of <code>k</code> can identify each dummy note. To compare all patterns, see <a href="../../basics/smart-contracts/#trust-matrix">Trust for each pattern</a>.</li>
         <li id="cost"><strong>Cost.</strong> The <a href="reference/#cost">reference</a> has the cost on the chain, for the build, for builders and for a PCZT.</li>
         <li id="limits"><strong>Limits.</strong> The <a href="reference/#limits">reference</a> has the limits: privacy, reused seeds and the rebuild scope.</li>
         <li id="spec"><strong>Spec.</strong> The <a href="reference/#spec">reference</a> has the status of the spec.</li>

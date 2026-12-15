@@ -43,12 +43,19 @@
         <a href="tutorial/">Tutorial</a>
         <a href="reference/">Reference</a>
       </nav>
-      <p class="kicker">Pattern</p>
+      <p class="kicker">Pattern · Draft spec</p>
       <h1>Wallet-native orders</h1>
       <p class="lede">
         A participant sends app orders from a usual Zcash wallet. Each order is a <a href="https://zips.z.cash/zip-0321">ZIP 321</a> payment with a memo. The
         wallet shows the memo before the participant approves the payment.
       </p>
+      <div class="notice caution">
+        <p class="notice-title">Caution</p>
+        <p>
+          The spec of this pattern is a draft ZIP. The draft is not published, and its formats can change. See
+          <a href="reference/#spec">Spec</a> and <a href="../#status">Status</a>.
+        </p>
+      </div>
       <p>
         The operator identifies the participant by a MAC under a session key. The keys for the funds of the participant
         stay in the wallet.
@@ -261,6 +268,7 @@
       <h2 id="other-pages">Other pages of this pattern</h2>
       <ul>
         <li id="demo"><strong>Demo.</strong> The <a href="tutorial/">tutorial</a> has the demo of a toy poll. The demo has the part <a id="order" href="tutorial/#order">Order</a>.</li>
+        <li id="trusted-for"><strong>You trust.</strong> The operator, to count each order. The operator knows each session key, so it can make a false order. To compare all patterns, see <a href="../../basics/smart-contracts/#trust-matrix">Trust for each pattern</a>.</li>
         <li id="cost"><strong>Cost.</strong> The <a href="reference/#cost">reference</a> has the cost of each order, the sign-in on a new device and the wallet support.</li>
         <li id="limits"><strong>Limits.</strong> The <a href="reference/#limits">reference</a> has the limits: false orders, copies, leaked keys, phishing and privacy.</li>
         <li id="spec"><strong>Spec.</strong> The <a href="reference/#spec">reference</a> has the status of the spec.</li>
