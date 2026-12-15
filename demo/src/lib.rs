@@ -1,6 +1,7 @@
 //! Demos for appliedzcash.com. Each pattern and each basic adds one module. CI builds the
 //! crate for `wasm32-unknown-unknown` and runs `wasm-bindgen --target web`.
 
+mod blake3;
 mod bound_notes;
 mod customer_addresses;
 mod inspect;
@@ -27,7 +28,7 @@ pub use orders::{order, Order};
 pub use pairing::{pair, Bundle};
 pub use payment_link::{batch_payment_link, payment_link, PaymentLink};
 pub use scan::{block_actions, scan_block, BlockScan};
-pub use threshold::{threshold, Threshold};
+pub use threshold::{threshold, threshold_address, Threshold, ThresholdAddress};
 pub use tx_notes::{decrypt_tx, TxScan};
 pub use txid::{tx_digests, tx_id, txid_sample, TxDigests};
 pub use verified_address::{verified_record, VerifiedRecord};
