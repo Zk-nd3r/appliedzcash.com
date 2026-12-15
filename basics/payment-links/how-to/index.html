@@ -60,8 +60,8 @@
       <h2 id="write">1. Write the link</h2>
       <p>
         Put this code in a file with the name <code>payment_link.py</code>. The function refuses an amount that is not a plain
-        decimal with 8 decimal places or fewer. It also refuses an amount above 21,000,000 ZEC and a memo of more than
-        512 bytes. The demo refuses the same values. The address in the last lines is address 0 of the demo shop.
+        decimal with 8 decimal places or fewer. It also refuses an amount of zero, an amount above 21,000,000 ZEC and a
+        memo of more than 512 bytes. The demo refuses the same values. The address in the last lines is address 0 of the demo shop.
       </p>
       <pre><code>import base64
 import re
@@ -72,6 +72,8 @@ def payment_link(address, amount, memo="", label="", message=""):
     if not re.fullmatch(r"[0-9]+(\.[0-9]{0,8})?", amount):
         raise ValueError("Use an amount in ZEC with 8 decimal places or fewer.")
     value = Decimal(amount)
+    if value &lt;= 0:
+        raise ValueError("The amount must be more than zero.")
     if value &gt; 21_000_000:
         raise ValueError("The amount is more than the supply of ZEC.")
     params = [("amount", format(value.normalize(), "f"))]
@@ -98,6 +100,10 @@ if __name__ == "__main__":
       <p>
         Open the demo in the <a href="../tutorial/">tutorial</a>. With its first values, the demo shows the same URI.
       </p>
+      <p>
+        This code writes one payment. A URI with more than one payment has an index on each parameter name. See
+        <a href="../../../patterns/batch-payouts/">Batch payouts</a>.
+      </p>
 
       <h2 id="escapes">3. Check a label with symbols</h2>
       <p>Change the label in the last line to <code>"Demo shop &amp; café"</code> and run the file again.</p>
@@ -106,7 +112,22 @@ if __name__ == "__main__":
         same label for the same text.
       </p>
 
-      <h2 id="show">4. Show the link</h2>
+      <h2 id="wallet">4. Open the link in a wallet</h2>
+      <p>
+        Put a real unified address in the last lines before this step. Open the URI in a wallet on the same network as
+        the address.
+      </p>
+      <p class="step-result">
+        <strong>Result:</strong> The wallet shows one payment with that address, that amount and that memo. The user
+        approves the payment.
+      </p>
+      <p>
+        The <a href="https://github.com/LEONINE-DAO/Nozy-wallet/blob/desktop-v1.0.0-beta.10/desktop-client/src/lib/zip321.ts#L127-L130">NozyWallet desktop app 1.0.0-beta.10</a>
+        and the <a href="https://github.com/LEONINE-DAO/Nozy-wallet/blob/extension-v2.0.4/browser-extension/wasm-core/popup/src/lib/zip321.ts#L127-L130">browser extension 2.0.4</a>
+        load this URI into the send screen. Both refuse a parameter name with an index.
+      </p>
+
+      <h2 id="show">5. Show the link</h2>
       <p>
         Put the URI in an <code>a</code> element and in a QR code on the checkout page. Show it only on pages that you
         control. Then find the payment with the viewing key of the shop: see
