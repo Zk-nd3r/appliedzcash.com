@@ -55,6 +55,7 @@
           FROST on the Ironwood pool is unaudited, and <a href="https://zips.z.cash/zip-0312">ZIP 312</a> is a draft. Review by a cryptographer is necessary for
           the nested construction on this page. Use it on Testnet only.
         </p>
+        <p>The Zcash Foundation recommends against new deployments of FROST on Zcash (<a href="https://forum.zcashcommunity.com/t/frost-on-zcash-stop-new-deployments-and-move-funds-out-of-frost-multisigs/60479">notice of 2026-12-23</a>). If you have ZEC in a FROST key on Mainnet, move it now. Send it to an Ironwood account with one spending key, or to a transparent PQ output with a threshold. Funds that stay in a FROST key will probably be frozen at the first post-quantum upgrade (<a href="https://github.com/zcash/pqzcash/issues/49#issuecomment-7879162707">comment in zcash/pqzcash#49</a>). See Quantum, in <a href="reference/#limits">Limits</a>.</p>
         <p>The Experimental tag stays until a cryptographer reviews the nested construction. See <a href="../#status">Status</a>.</p>
       </div>
       <div class="notice">
@@ -254,6 +255,8 @@ object key = A_G + [t]G</code></pre>
         This design has two costs. If the owner loses <code>sk</code>, the object is lost after the switch to the
         Recovery Protocol. Before the switch, the owner and the group can move the object to a new address. Also,
         the guard members cannot make sure that <code>qk</code> is from a <code>qsk</code> that the owner has.
+        On 2026-12-27, an Owner of ZIP 2005 wrote that its Usage with FROST section will not be deployed. See Quantum, in
+        <a href="reference/#limits">Limits</a>.
       </p>
       <div class="notice caution">
         <p class="notice-title">Caution</p>
