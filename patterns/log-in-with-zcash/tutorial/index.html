@@ -56,8 +56,9 @@
 
       <h2 id="requirements">What you need</h2>
       <p>
-        Use a browser with WebAssembly. The demo makes no transaction. You do not need a wallet or ZEC. The demo does
-        the work of the worker and of the app on this page. The last step is optional, and it needs a Testnet wallet.
+        Use a browser with WebAssembly. The demo makes no transaction. For steps 1 to 5, you do not need a wallet or ZEC.
+        The demo does the work of the worker and of the app on this page.
+        <a href="#pay">Pay the login link</a> is optional. For this step, you need a Testnet wallet and test coins.
       </p>
 
       <h2 id="demo">The demo</h2>
@@ -113,9 +114,9 @@
         </p>
         <p>
           The demo gives a status to each text memo of a payment to the service address. It examines the memo format
-          and the <a href="../reference/#demo-parameters">login amount</a>, as the worker does. In the return address,
-          the demo examines only the characters. The worker also examines the network of the return address. The demo
-          sends no reply.
+          and the minimum <a href="../reference/#demo-parameters">login amount</a>, as the worker does. In the return
+          address, the demo examines only the characters. The worker also makes sure that the address is valid for the
+          network of the worker. The demo sends no reply.
         </p>
         <p id="scan-summary" role="status" aria-live="polite"></p>
         <div class="table-wrap">
@@ -195,13 +196,15 @@ code     880279</code></pre>
         </p>
       </div>
       <p>
-        Select <strong>Connect to Testnet</strong> in the demo. Then pay the login link with your Testnet wallet. Keep
-        the page open.
+        Reload the page. Thus, the return address is a Testnet address of the demo again. Select
+        <strong>Connect to Testnet</strong> in the demo. Then pay the login link with your Testnet wallet. Keep the page
+        open. The demo sends no reply. Thus, your wallet gets no code.
       </p>
       <p class="step-result">
         <strong>Result:</strong> After the payment is in a block, your payment is in the list of Testnet payments. Its
-        status is "accepted: the session ID of the demo". If you make a new session ID, the status changes to
-        "accepted: a different session ID". A payment of a different visitor has a different session ID.
+        status is "accepted: the session ID of the demo". If you make a new session ID, the demo changes the status to
+        "accepted: a different session ID". Usually, a payment of a different visitor has a different session ID. Thus,
+        its status is "accepted: a different session ID".
       </p>
 
       <h2 id="result">What you made</h2>
