@@ -8,6 +8,8 @@ use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use blake2b_simd::Params;
 use orchard::keys::{FullViewingKey, Scope, SpendingKey};
 use wasm_bindgen::prelude::*;
+use zcash_address::unified::{Encoding, Ivk, Revision, Uitem, Uivk};
+use zcash_protocol::consensus::NetworkType;
 
 /// The scheme token of the toy poll.
 const SCHEME: &str = "toypoll1";
@@ -33,10 +35,23 @@ fn round_tag() -> String {
     hex::encode(&round_id.as_bytes()[..4])
 }
 
+/// The full viewing key of the demo Inbox. The spending key is public, so the Inbox is for the demo only.
+fn inbox_key() -> FullViewingKey {
+    FullViewingKey::from(&SpendingKey::from_bytes([9; 32]).expect("a valid spending key"))
+}
+
 /// The demo Inbox: a Testnet unified address with one Orchard receiver.
 fn inbox() -> String {
-    let sk = SpendingKey::from_bytes([9; 32]).expect("a valid spending key");
-    crate::testnet_address(&FullViewingKey::from(&sk).address_at(0u32, Scope::External))
+    crate::testnet_address(&inbox_key().address_at(0u32, Scope::External))
+}
+
+/// The UIVK of the demo Inbox, for Testnet. A page reads the Inbox notes and their memos with it.
+#[wasm_bindgen]
+pub fn order_inbox_uivk() -> String {
+    let ivk = inbox_key().to_ivk(Scope::External);
+    Uivk::try_from_items(Revision::R0, vec![Uitem::Data(Ivk::Orchard(ivk.to_bytes()))])
+        .expect("one Orchard key makes a UIVK")
+        .encode(&NetworkType::Test)
 }
 
 /// The order amount of the demo round, in zatoshis.
@@ -263,6 +278,7 @@ fn session_key_bytes(session_key: &str) -> Result<[u8; 32], String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use zcash_address::unified::Container;
 
     const KEY: &str = "0101010101010101010101010101010101010101010101010101010101010101";
 
@@ -289,6 +305,15 @@ mod tests {
         let memo = order.uri.split("&memo=").nth(1).unwrap();
         assert_eq!(URL_SAFE_NO_PAD.decode(memo).unwrap(), order.memo.as_bytes());
         assert!(order.qr_svg.starts_with("<?xml"));
+    }
+
+    #[test]
+    fn the_inbox_uivk_is_the_key_of_the_inbox() {
+        let (network, _, uivk) = Uivk::decode(&order_inbox_uivk()).unwrap();
+        assert_eq!(network, NetworkType::Test);
+        let [Ivk::Orchard(bytes)] = uivk.items()[..] else { panic!("one Orchard key") };
+        let ivk = orchard::keys::IncomingViewingKey::from_bytes(&bytes).unwrap();
+        assert_eq!(crate::testnet_address(&ivk.address_at(0u32)), inbox());
     }
 
     #[test]

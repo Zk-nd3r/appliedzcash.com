@@ -35,7 +35,10 @@ function memoText(view) {
 
 // list: a <tbody> for the payments. summary: an element for the progress and the last error.
 // label: optional. A function of the receiving address gives the text of one more cell, after the address.
-export function mountScan(doc, demo, { list, summary, label }, fetchImpl = fetch, clock = timers) {
+// status: optional. A function of a note with a memo gives the text of one more cell, before the memo. The note is
+// { memo, amount, height, first }. The function gets the notes in the order of the list, and first is true for the
+// first note of each sequence. Thus, a status can use the notes before it.
+export function mountScan(doc, demo, { list, summary, label, status }, fetchImpl = fetch, clock = timers) {
   let uivk = null;
   let tip = 0;
   let next = null; // the next block to scan, for the current key
@@ -46,6 +49,7 @@ export function mountScan(doc, demo, { list, summary, label }, fetchImpl = fetch
   let problem = ""; // the last error of the pass
   let fetching = null; // the controller of the transaction in flight
   let pending = []; // the payments with no memo yet: { txid, items: [{ td, pool, index, amount }] }
+  let listed = []; // each payment of the list, in its order: { state, view, amount, height }
 
   const cell = (text, code) => {
     const td = doc.createElement("td");
@@ -68,6 +72,20 @@ export function mountScan(doc, demo, { list, summary, label }, fetchImpl = fetch
     }
   };
 
+  // The status of each note with a memo, from the first row. A new memo can change the status of a later row.
+  function showStatus() {
+    let first = true;
+    for (const note of listed) {
+      if (!note.view) continue;
+      try {
+        note.state.textContent = status({ memo: note.view, amount: note.amount, height: note.height, first });
+      } catch (error) {
+        note.state.textContent = error instanceof Error ? error.message : String(error);
+      }
+      first = false;
+    }
+  }
+
   function add(result) {
     // Each getter of a BlockScan copies its list, so read each list one time.
     const { txids, pools, indexes, amounts, addresses } = result;
@@ -82,12 +100,18 @@ export function mountScan(doc, demo, { list, summary, label }, fetchImpl = fetch
         cell(addresses[i], true),
         ...(label ? [cell(labelText(addresses[i]), false)] : []),
         cell(txids[i], true),
-        memo,
       );
+      const item = { td: memo, pool: pools[i], index: indexes[i], amount: String(amounts[i]), height: result.height };
+      if (status) {
+        item.state = cell("", false);
+        row.append(item.state);
+        listed.push(item);
+      }
+      row.append(memo);
       list.append(row);
       found += 1;
       if (!byTxid.has(txids[i])) byTxid.set(txids[i], []);
-      byTxid.get(txids[i]).push({ td: memo, pool: pools[i], index: indexes[i], amount: String(amounts[i]) });
+      byTxid.get(txids[i]).push(item);
     }
     for (const [txid, items] of byTxid) pending.push({ txid, items });
   }
@@ -116,7 +140,9 @@ export function mountScan(doc, demo, { list, summary, label }, fetchImpl = fetch
             const { pools, indexes, amounts, memos: views } = notes;
             texts = items.map((item) => {
               const at = pools.findIndex((pool, n) => pool === item.pool && indexes[n] === item.index);
-              return at >= 0 && String(amounts[at]) === item.amount ? memoText(views[at]) : MISMATCH;
+              if (at < 0 || String(amounts[at]) !== item.amount) return MISMATCH;
+              item.view = views[at];
+              return memoText(item.view);
             });
           }
         }
@@ -128,6 +154,7 @@ export function mountScan(doc, demo, { list, summary, label }, fetchImpl = fetch
         clock.clear(timer);
       }
       items.forEach((item, n) => (item.td.textContent = texts[n]));
+      if (status) showStatus();
     }
   }
 
@@ -201,10 +228,15 @@ export function mountScan(doc, demo, { list, summary, label }, fetchImpl = fetch
       found = 0;
       problem = "";
       pending = [];
+      listed = [];
       fetching?.abort();
       list.replaceChildren();
       say();
       if (key) run();
+    },
+    // Calculates each status again, for example after a change of an input that the status function reads.
+    refresh() {
+      if (status) showStatus();
     },
   };
 }

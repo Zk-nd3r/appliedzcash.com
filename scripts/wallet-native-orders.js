@@ -1,7 +1,10 @@
 // Wallet-native orders demo: a toy poll. The page draws the session key and the nonce.
 // The WASM module writes the memo with its MAC, the ZIP 321 URI, and the QR code.
+// The scan lists the Testnet payments to the Inbox, and the WASM module gives each memo its status.
 
 import { loadDemo } from "./wasm.js";
+import { orderStatus } from "./order-status.js";
+import { mountScan } from "./testnet-scan.js";
 import { memoMeter, setStatus, showValues, u32 } from "./values.js";
 
 const $ = (id) => document.getElementById(id);
@@ -22,7 +25,12 @@ let nonce = randomHex(4);
 
 try {
   const demo = await loadDemo();
+
+  const inputs = () => ({ key: keyInput.value, participant: u32(participantInput.value, "The participant number") });
+  const scan = mountScan(document, demo, { list: $("scan-payments"), summary: $("scan-summary"), status: orderStatus(demo, inputs) });
+
   const update = () => {
+    scan.refresh(); // the session key and the participant number change the status of each note
     try {
       const participant = u32(participantInput.value, "The participant number");
       const expiry = u32(expiryInput.value, "The expiry height");
@@ -60,6 +68,7 @@ try {
     el.disabled = false;
   }
   update();
+  scan.setKey(demo.order_inbox_uivk());
 } catch (error) {
   setStatus(status, `the browser cannot load the WASM module (${error.message}).`);
 }
