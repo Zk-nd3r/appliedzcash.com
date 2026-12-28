@@ -1,7 +1,8 @@
-//! Log in with Zcash: the login payment of the toy login, as the worker reads it.
+//! Log in with Zcash: the memo and the amount of a login payment of the toy login.
 //!
 //! The worker accepts one memo format only. It also needs the login amount. The format and the
-//! amount are those of the reference page of the pattern.
+//! amount are those of the reference page of the pattern. The worker also examines the network
+//! of the return address. That check is a different step, and this module does not have it.
 
 use orchard::keys::Scope;
 use wasm_bindgen::prelude::*;
@@ -17,8 +18,9 @@ const SESSION_DIGITS: usize = 16;
 /// The minimum login amount, in zatoshis (0.002 ZEC).
 const LOGIN_ZATOSHIS: u64 = 200_000;
 
-/// The UIVK of the service address of the toy login, for Testnet. The service address is
-/// address 0 of the demo shop key. A page reads the login payments and their memos with it.
+/// The UIVK of the demo shop key, for Testnet. The service address of the toy login is address 0
+/// of this key. The login payments and their memos can be read with it. The payments to the
+/// other addresses of the key can also be read with it.
 #[wasm_bindgen]
 pub fn login_uivk() -> String {
     let ivk = crate::demo_shop_key().to_ivk(Scope::External);
@@ -37,8 +39,10 @@ pub struct LoginRequest {
     pub address: String,
 }
 
-/// Reads one payment to the service address, as the worker of the toy login does. `memo` is
-/// the text of the memo, with the zero padding removed. `zatoshis` is the amount of the note.
+/// The reading of the memo and the amount of one payment to the service address. `memo` is the
+/// text of the memo, with the zero padding removed. `zatoshis` is the amount of the note. In the
+/// return address, only the characters are examined. Thus, an accepted address can be an
+/// address of a different network.
 #[wasm_bindgen]
 pub fn login_request(memo: &str, zatoshis: &str) -> LoginRequest {
     match read(memo, zatoshis) {
@@ -103,9 +107,32 @@ mod tests {
         assert!(request.accepted);
         assert_eq!(request.status, "accepted");
         assert_eq!((request.session.as_str(), request.address.as_str()), (SESSION, ADDRESS));
-        let refused = login_request(&memo(), "199999");
-        assert!(!refused.accepted);
-        assert_eq!((refused.status.as_str(), refused.session.as_str(), refused.address.as_str()), (AMOUNT, "", ""));
+    }
+
+    #[test]
+    fn refusal_gives_its_reason_and_no_fields() {
+        let bad_session = format!("DO NOT MODIFY:{{zvs/1,{ADDRESS}}}");
+        let bad_address = format!("DO NOT MODIFY:{{zvs/{SESSION},}}");
+        let cases = [
+            ("hello", "200000", FORMAT),
+            (bad_session.as_str(), "200000", SESSION_ID),
+            (bad_address.as_str(), "200000", RETURN_ADDRESS),
+            (&memo(), "199999", AMOUNT),
+        ];
+        for (memo, zatoshis, reason) in cases {
+            let refused = login_request(memo, zatoshis);
+            assert!(!refused.accepted);
+            assert_eq!((refused.status.as_str(), refused.session.as_str(), refused.address.as_str()), (reason, "", ""));
+        }
+        let reasons = [FORMAT, SESSION_ID, RETURN_ADDRESS, AMOUNT];
+        assert!(reasons.iter().enumerate().all(|(i, a)| reasons[i + 1..].iter().all(|b| a != b)));
+    }
+
+    #[test]
+    fn checks_have_the_sequence_of_the_doc() {
+        // Each memo has all the errors after the first one that it shows.
+        assert_eq!(read("DO NOT MODIFY:{zvs/1,a b}", "1"), Err(SESSION_ID));
+        assert_eq!(read(&format!("DO NOT MODIFY:{{zvs/{SESSION},a b}}"), "1"), Err(RETURN_ADDRESS));
     }
 
     #[test]
@@ -154,7 +181,10 @@ mod tests {
     #[test]
     fn bad_session_is_refused() {
         let wide = "４８１５１６２３４２４８１５１６"; // 16 digits that are not ASCII
-        for session in ["481516234248151", "48151623424815162", "48151623424815a6", "", wide, "+815162342481516"] {
+        let arabic = "٠١٢٣٤٥٦٧"; // 8 digits that are not ASCII, in 16 bytes
+        assert_eq!(arabic.len(), 16);
+        let short = "481516234248151";
+        for session in [short, "48151623424815162", "48151623424815a6", "", wide, arabic, "+815162342481516"] {
             let memo = format!("DO NOT MODIFY:{{zvs/{session},{ADDRESS}}}");
             assert_eq!(read(&memo, "200000"), Err(SESSION_ID), "{session:?}");
         }
@@ -162,7 +192,7 @@ mod tests {
 
     #[test]
     fn bad_address_is_refused() {
-        for address in ["", "a b", "a{b", "a}b", "a}", "a\tb", "a\u{7f}b", "é"] {
+        for address in ["", "a b", "a{b", "a}b", "a}", "a\tb", "a\nb", "a\rb", "a\0b", "a\u{1}b", "a\u{7f}b", "é"] {
             let memo = format!("DO NOT MODIFY:{{zvs/{SESSION},{address}}}");
             assert_eq!(read(&memo, "200000"), Err(RETURN_ADDRESS), "{address:?}");
         }
