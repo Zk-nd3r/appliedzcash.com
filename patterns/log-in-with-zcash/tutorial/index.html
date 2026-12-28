@@ -57,7 +57,7 @@
       <h2 id="requirements">What you need</h2>
       <p>
         Use a browser with WebAssembly. The demo makes no transaction. You do not need a wallet or ZEC. The demo does
-        the work of the worker and of the app on this page.
+        the work of the worker and of the app on this page. The last step is optional, and it needs a Testnet wallet.
       </p>
 
       <h2 id="demo">The demo</h2>
@@ -101,6 +101,31 @@
         <label for="code-input">Type the code from the reply memo</label>
         <input id="code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="off" spellcheck="false" disabled />
         <p class="result" id="code-result" role="status"></p>
+
+        <h3 id="payments">Testnet payments</h3>
+        <p>
+          The demo lists the payments to the addresses of the demo key. After you connect to Testnet, the demo finds
+          them in the last 40 blocks and in each new block. The scan stops while the page is hidden.
+        </p>
+        <p>
+          The demo then asks the Testnet server for the full transaction of each payment. The demo reads the memo.
+          Thus, the Testnet server learns which transactions the demo asks for, and can guess that they pay the demo key.
+        </p>
+        <p>
+          The demo gives a status to each text memo of a payment to the service address. It examines the memo format
+          and the <a href="../reference/#demo-parameters">login amount</a>, as the worker does. In the return address,
+          the demo examines only the characters. The worker also examines the network of the return address. The demo
+          sends no reply.
+        </p>
+        <p id="scan-summary" role="status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table class="cost-table">
+            <thead>
+              <tr><th scope="col">Block</th><th scope="col">Pool</th><th scope="col">Amount</th><th scope="col">Address</th><th scope="col">Transaction</th><th scope="col">Status</th><th scope="col">Memo</th></tr>
+            </thead>
+            <tbody id="scan-payments"></tbody>
+          </table>
+        </div>
       </div>
 
       <h2 id="link">1. Read the login link</h2>
@@ -143,6 +168,40 @@ code     880279</code></pre>
       <p>Select <strong>Make a new session ID</strong>.</p>
       <p class="step-result">
         <strong>Result:</strong> The memo has a new session ID. The demo shows the reply memo for the new session.
+      </p>
+
+      <h2 id="pay">Pay the login link</h2>
+      <p>This step is optional. It needs a Testnet wallet.</p>
+      <div class="notice caution">
+        <p class="notice-title">Caution</p>
+        <p>
+          The service address is a Testnet address. Its key is in the public source of this site. Anyone can spend the
+          funds sent to this address. Anyone can read the memos sent to it. The login memo contains the return address.
+          Use only a Testnet address as the return address. Use only TAZ on Testnet.
+        </p>
+      </div>
+      <div class="notice">
+        <p class="notice-title">Test coins</p>
+        <p>
+          You must have test coins (TAZ) to pay the link. To get TAZ, you must have Node.js 24.7 or later.
+          Run this command with an address of your Testnet wallet:
+        </p>
+        <pre><code>npx zcash-faucet@1.2.1 utest1your_testnet_address</code></pre>
+        <p>
+          Your computer calculates a short proof of work. Then the faucet server sends 0.1 TAZ to the address. No account
+          is necessary. The command has a fixed version. Thus, a later release cannot change the code that you run.
+          The options are in the
+          <a href="https://github.com/anukulpandey/zcash-faucet">zcash-faucet</a> repository.
+        </p>
+      </div>
+      <p>
+        Select <strong>Connect to Testnet</strong> in the demo. Then pay the login link with your Testnet wallet. Keep
+        the page open.
+      </p>
+      <p class="step-result">
+        <strong>Result:</strong> After the payment is in a block, your payment is in the list of Testnet payments. Its
+        status is "accepted: the session ID of the demo". If you make a new session ID, the status changes to
+        "accepted: a different session ID". A payment of a different visitor has a different session ID.
       </p>
 
       <h2 id="result">What you made</h2>
