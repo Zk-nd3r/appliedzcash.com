@@ -253,6 +253,8 @@ id_pk   the public key of the user at this app</code></pre>
         <code>t</code> participants make each app key signature together, in a rerandomized FROST round with α.
         Each participant who has the incoming viewing key can make a viewing key signature alone. Thus, for that
         account, the threshold is in effect for the app key signature only.
+        The Zcash Foundation recommends against new deployments of FROST on Zcash
+        (Warning, in <a href="../../patterns/threshold-keys/">Threshold keys</a>).
       </p>
       <p>
         With the app key signature, the app gets <code>rk</code> only. Because α is secret, two apps cannot calculate
