@@ -87,7 +87,10 @@
       </p>
       <p>
         Today, an app can use <a href="../../patterns/threshold-keys/">threshold keys</a>: any <code>t</code> of
-        <code>n</code> members can sign a spend. The condition is then a policy of the signers. If <code>t</code>
+        <code>n</code> members can sign a spend.
+        The Zcash Foundation recommends against new deployments of FROST on Zcash
+        (Warning, in <a href="../../patterns/threshold-keys/">Threshold keys</a>).
+        The condition is then a policy of the signers. If <code>t</code>
         members agree, they can send the note to any address. A timelock is also unavailable: the threshold keys page
         states that <code>nLockTime</code> is in effect only for transactions with transparent inputs.
       </p>

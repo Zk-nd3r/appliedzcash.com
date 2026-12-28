@@ -77,6 +77,8 @@
         <li>
           <strong>Several signers.</strong> With FROST over a <a href="../offline-signing/">PCZT</a>, each signer must examine the bundle before it signs. To
           calculate the expected bundle, a signer needs the dummy notes and the pairs of the coordinator.
+          The Zcash Foundation recommends against new deployments of FROST on Zcash
+          (Warning, in <a href="../threshold-keys/">Threshold keys</a>).
         </li>
         <li>
           <strong>Receipts before mining.</strong> An app can tell a user the note commitment of a note before the transaction is mined. That commitment must stay the same after a rebuild.
@@ -95,6 +97,8 @@
           build as the Constructor. Each signer with the pairing key makes the bundle again before it signs. The signer
           compares <code>nf</code>, <code>cmx</code> and <code>epk</code> of each action. Each signer keeps the pairing
           key as secret as a viewing key. See <a href="reference/#limits">Limits</a>.
+          The Zcash Foundation recommends against new deployments of FROST on Zcash
+          (Warning, in <a href="../threshold-keys/">Threshold keys</a>).
         </li>
         <li>
           <strong>Receipts before mining.</strong> An app gives a user the note commitment of a note before the
