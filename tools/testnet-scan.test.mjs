@@ -16,7 +16,7 @@ const trailer = () => Object.assign(frame(new TextEncoder().encode("grpc-status:
 // pay: a string is one Orchard payment at index 0. A list of [pool, index, amount] is several payments in one transaction.
 // tx: the answer of GetTransaction for the transaction of block h: { chain, height, fail, stall, decrypt, id }.
 // id: the txid that tx_id gives for the transaction. An Error is thrown. Default: txid(h).
-function setup({ pay = {}, fail = {}, onScan = () => {}, stall = false, tx = {}, onTx = () => {}, label } = {}) {
+function setup({ pay = {}, fail = {}, onScan = () => {}, stall = false, tx = {}, onTx = () => {}, label, status } = {}) {
   const requests = [];
   const scans = [];
   const decrypts = [];
@@ -86,7 +86,7 @@ function setup({ pay = {}, fail = {}, onScan = () => {}, stall = false, tx = {},
   const page = { hidden: false, on: {}, createElement: el, addEventListener: (t, fn) => (page.on[t] = fn) };
   const [list, summary] = [el(), el()];
   const clock = { delays: [], set: (fn, ms) => (clock.delays.push(ms), (clock.fn = fn), 1), clear: () => (clock.fn = null) };
-  const scan = mountScan(page, demo, { list, summary, label }, fetchImpl, clock);
+  const scan = mountScan(page, demo, { list, summary, label, status }, fetchImpl, clock);
   const tip = (height) => page.on[TIP_EVENT]({ detail: { height } });
   const rows = () => list.kids.map((tr) => tr.kids.map((td) => (td.kids.length ? td.kids[0].text : td.text)));
   return { page, scan, tip, requests, scans, list, summary, clock, rows, asked, decrypts, get aborted() { return aborted.n; } };
@@ -426,4 +426,78 @@ test("a new key cuts the fetch that is in flight", async () => {
   ctx.scan.setKey("uivktest1b");
   await wait();
   assert.ok(ctx.aborted >= 1);
+});
+
+test("a status function adds a cell before the memo, and it gets the memo, the amount and the height", async () => {
+  const seen = [];
+  const status = (note) => (seen.push(note), `status of ${note.memo.text}`);
+  const { scan, tip, rows } = setup({ pay: { 70: "1000" }, status });
+  scan.setKey("uivktest1a");
+  tip(100);
+  await wait();
+  assert.deepEqual(rows()[0].slice(5), ["status of memo 70 0", "memo 70 0"]);
+  assert.deepEqual(seen.at(-1), { memo: memo("text", "memo 70 0"), amount: "1000", height: 70, first: true });
+});
+
+test("the status function gets the notes in chain order, and the first call of each sequence has first = true", async () => {
+  const calls = [];
+  const status = (note) => (calls.push([note.height, note.first]), "ok");
+  const { scan, tip } = setup({ pay: { 70: "1000", 71: "1000" }, status });
+  scan.setKey("uivktest1a");
+  tip(100);
+  await wait();
+  assert.deepEqual(calls.slice(-2), [[70, true], [71, false]]);
+});
+
+test("a note with no memo has an empty status, and it is not given to the status function", async () => {
+  const calls = [];
+  const status = (note) => (calls.push([note.height, note.first]), "ok");
+  const { scan, tip, rows } = setup({ pay: { 70: "1000", 71: "1000" }, tx: { 70: { fail: "offline" } }, status });
+  scan.setKey("uivktest1a");
+  tip(100);
+  await wait();
+  assert.deepEqual(rows().map((row) => row[5]), ["", "ok"]);
+  assert.deepEqual(calls.at(-1), [71, true]);
+  assert.ok(calls.every(([height]) => height === 71));
+});
+
+test("a new key removes the notes of the old key from the status calculation", async () => {
+  const calls = [];
+  const status = (note) => (calls.push(note.height), "ok");
+  const { scan, tip } = setup({ pay: { 70: "1000" }, status });
+  scan.setKey("uivktest1a");
+  tip(100);
+  await wait();
+  scan.setKey("uivktest1b");
+  calls.length = 0;
+  scan.refresh();
+  assert.deepEqual(calls, []);
+});
+
+test("refresh calculates each status again, and an error of the status function shows in the cell", async () => {
+  let text = "one";
+  const status = () => {
+    if (text === "bad") throw new Error("bad key");
+    return text;
+  };
+  const { scan, tip, rows } = setup({ pay: { 70: "1000" }, status });
+  scan.setKey("uivktest1a");
+  tip(100);
+  await wait();
+  assert.equal(rows()[0][5], "one");
+  text = "two";
+  scan.refresh();
+  assert.equal(rows()[0][5], "two");
+  text = "bad";
+  scan.refresh();
+  assert.equal(rows()[0][5], "bad key");
+});
+
+test("with no status function, a row has no status cell", async () => {
+  const { scan, tip, rows } = setup({ pay: { 70: "1000" } });
+  scan.setKey("uivktest1a");
+  tip(100);
+  await wait();
+  assert.equal(rows()[0].length, 6);
+  scan.refresh();
 });

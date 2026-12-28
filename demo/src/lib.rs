@@ -24,7 +24,7 @@ pub use customer_addresses::{customer_addresses, find_customer, CustomerAddresse
 pub use inspect::{inspect, Inspection};
 pub use memo::{memo_hex, memo_text, MemoView};
 pub use offline_signing::{read_pczt, PcztReading};
-pub use orders::{order, order_status, Order, OrderStatus};
+pub use orders::{order, order_inbox_uivk, order_status, Order, OrderStatus};
 pub use pairing::{pair, Bundle};
 pub use payment_link::{batch_payment_link, payment_link, PaymentLink};
 pub use scan::{block_actions, scan_block, BlockScan};

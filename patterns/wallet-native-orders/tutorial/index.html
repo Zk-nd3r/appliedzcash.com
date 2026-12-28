@@ -94,6 +94,31 @@ q3 NO</textarea>
         <dl class="values" id="order-values"></dl>
         <div class="qr" id="order-qr"></div>
 
+        <h3 id="payments">Testnet payments</h3>
+        <p>
+          The demo lists the payments to the Inbox. After you connect to Testnet, the demo finds them in the last 40
+          blocks and in each new block. The scan stops while the page is hidden. The demo scans with the key of the
+          Inbox only.
+        </p>
+        <p>
+          The demo then asks the Testnet server for the full transaction of each payment. The demo reads the memo.
+          Thus, the Testnet server learns which transactions the demo asks for, and can guess that they pay the Inbox.
+        </p>
+        <p>
+          The demo gives each text memo a status code of the <a href="../reference/#status-codes">reference</a>. It examines
+          the memo as the operator does, with the session key and the participant number of the demo. The close height
+          of a note is the height of its block. An order is a duplicate only when an earlier counted memo is in the list.
+        </p>
+        <p id="scan-summary" role="status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table class="cost-table">
+            <thead>
+              <tr><th scope="col">Block</th><th scope="col">Pool</th><th scope="col">Amount</th><th scope="col">Address</th><th scope="col">Transaction</th><th scope="col">Status</th><th scope="col">Memo</th></tr>
+            </thead>
+            <tbody id="scan-payments"></tbody>
+          </table>
+        </div>
+
       </div>
 
       <h2 id="read">1. Read the order</h2>
@@ -135,8 +160,9 @@ q3 NO</textarea>
       <div class="notice caution">
         <p class="notice-title">Caution</p>
         <p>
-          The Inbox is a Testnet address. Its key is in the public source of this site. A wallet
-          on Testnet can pay the request, but the operator is only a demo.
+          The Inbox is a Testnet address. Its key is in the public source of this site. Anyone can spend the funds sent
+          to this address. Anyone can read the memos sent to it. Put only public data in a memo. Use only TAZ on
+          Testnet. A wallet on Testnet can pay the request, but the operator is only a demo.
         </p>
       </div>
       <div class="notice">
@@ -153,7 +179,15 @@ q3 NO</textarea>
           <a href="https://github.com/anukulpandey/zcash-faucet">zcash-faucet</a> repository.
         </p>
       </div>
-
+      <p>
+        Select <strong>Connect to Testnet</strong> in the demo. Change the expiry height to a height that is 100 more
+        than the block that the demo shows. Then pay the request with your Testnet wallet. Keep the page open.
+      </p>
+      <p class="step-result">
+        <strong>Result:</strong> After the payment is in a block, your order is in the list of Testnet payments. Its
+        status is "0 counted". If you make a new session key, the status changes to "7 bad MAC". An order of a different
+        visitor has a different session key. Thus, its status in your list is different from "0 counted".
+      </p>
 
       <h2 id="result">What you made</h2>
       <p>
