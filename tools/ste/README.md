@@ -17,7 +17,7 @@ Status: in progress. The source is `zcash/zips` commit `c41951cc43` (2026-11-19)
 | `zips/katex/` | KaTeX 0.16.33, copied from the npm package. The pages load no file from a different host. |
 | `zips/LICENSES.txt` | The licenses of the source documents. |
 | `tools/ste/check.py` | The gate. This program measures the STE rules and compares each page with its source. |
-| `tools/ste/relink.py` | Run it after new pages arrive. It makes links to existing STE pages relative and rebuilds the ZIP groups of the index from the Status and Category fields (`group_of`). |
+| `tools/ste/relink.py` | Run it after new pages arrive. It makes links to existing STE pages relative and rebuilds the ZIP groups of the index from the Status and Category fields (`group_of`). It also writes the source commit and its date in the notice of each ZIP page and specification page. |
 
 ## Check
 
@@ -43,7 +43,7 @@ Copy the head and the frame of `zips/zip-0203.html`. For a specification page, c
 - Use the classes that the reference example uses. Their styles are in `styles/main.css`. Add no `<style>` element and no second stylesheet.
 - A link to a ZIP page is `zip-NNNN.html` from a ZIP page and `../zip-NNNN.html` from a specification page. A link to a specification page is `protocol/<section>.html` from a ZIP page.
 - `<meta name="ste-source" content="<path in zcash/zips>@<commit>">` holds the path of the source file.
-- The first paragraph is the `ste-note` notice. It starts with "This page is an unofficial Simplified Technical English version of" and has a link to the source page on zips.z.cash.
+- The first paragraph is the `ste-note` notice. It starts with "This page is an unofficial Simplified Technical English version of" and has a link to the source page on zips.z.cash. Its second sentence has the source commit and the date of that commit. `relink.py` writes that sentence from the `ste-source` tag and its constant `SOURCE_DATE`. It puts the sentence before the words "The <a" of the notice. The checker compares the commit and the date with the source clone.
 - Each section is a `<section id="...">`. The id is the upstream anchor: the heading in lowercase with hyphens for a ZIP, the LaTeX label for the specification. Docutils drops leading digits and punctuation from an id (the heading `1. Header` has the id `header`).
 - Inline math is `\( ... \)` and display math is `\[ ... \]`. Copy the LaTeX from the source. Escape `<` and `&` for HTML.
 - Include the three KaTeX tags only on a page that has math. The tags load the copy in `zips/katex/`.
