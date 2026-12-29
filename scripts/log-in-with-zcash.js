@@ -1,7 +1,10 @@
 // Log in with Zcash demo: a toy login. The page writes the login memo and calculates the
 // code with HMAC-SHA256 (Web Crypto). The demo crate makes the ZIP 321 URI and its QR code.
 // The memo format and the code are those of zcashme/zcash-verification-service.
+// The scan lists the Testnet payments to the demo key, and the WASM module examines each login payment.
 
+import { loginStatus } from "./login-status.js";
+import { mountScan } from "./testnet-scan.js";
 import { loadDemo } from "./wasm.js";
 import { memoMeter, setStatus, showValues } from "./values.js";
 
@@ -43,6 +46,11 @@ try {
   const [serviceAddress, userAddress] = demo.customer_addresses(0, 2).addresses;
   let code = "";
   let run = 0;
+  const scan = mountScan(document, demo, {
+    list: $("scan-payments"),
+    summary: $("scan-summary"),
+    status: loginStatus(demo, serviceAddress, () => sessionInput.value.trim()),
+  });
 
   const check = () => {
     const typed = codeInput.value.trim();
@@ -71,6 +79,7 @@ try {
     const turn = ++run;
     code = ""; // The last code is for the old inputs.
     check();
+    scan.refresh(); // the session ID changes the status of each accepted payment
     const session = sessionInput.value.trim();
     const address = addressInput.value.trim();
     const key = keyInput.value.trim().toLowerCase();
@@ -114,6 +123,7 @@ try {
   keyInput.value = randomHex(32);
   for (const el of [sessionInput, addressInput, keyInput, sessionButton, keyButton, codeInput]) el.disabled = false;
   update();
+  scan.setKey(demo.login_uivk());
 } catch (error) {
   setStatus(status, `the browser cannot load the WASM module (${error.message}).`);
 }

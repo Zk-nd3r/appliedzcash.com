@@ -428,7 +428,7 @@ test("a new key cuts the fetch that is in flight", async () => {
   assert.ok(ctx.aborted >= 1);
 });
 
-test("a status function adds a cell before the memo, and it gets the memo, the amount and the height", async () => {
+test("a status function adds a cell before the memo, and it gets the memo, the amount, the height and the address", async () => {
   const seen = [];
   const status = (note) => (seen.push(note), `status of ${note.memo.text}`);
   const { scan, tip, rows } = setup({ pay: { 70: "1000" }, status });
@@ -436,7 +436,7 @@ test("a status function adds a cell before the memo, and it gets the memo, the a
   tip(100);
   await wait();
   assert.deepEqual(rows()[0].slice(5), ["status of memo 70 0", "memo 70 0"]);
-  assert.deepEqual(seen.at(-1), { memo: memo("text", "memo 70 0"), amount: "1000", height: 70, first: true });
+  assert.deepEqual(seen.at(-1), { memo: memo("text", "memo 70 0"), amount: "1000", height: 70, address: "utest170x0", first: true });
 });
 
 test("the status function gets the notes in chain order, and the first call of each sequence has first = true", async () => {

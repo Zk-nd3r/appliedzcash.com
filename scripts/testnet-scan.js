@@ -36,8 +36,8 @@ function memoText(view) {
 // list: a <tbody> for the payments. summary: an element for the progress and the last error.
 // label: optional. A function of the receiving address gives the text of one more cell, after the address.
 // status: optional. A function of a note with a memo gives the text of one more cell, before the memo. The note is
-// { memo, amount, height, first }. The function gets the notes in the order of the list, and first is true for the
-// first note of each sequence. Thus, a status can use the notes before it.
+// { memo, amount, height, address, first }, and address is the receiving address. The function gets the notes in the
+// order of the list, and first is true for the first note of each sequence. Thus, a status can use the notes before it.
 export function mountScan(doc, demo, { list, summary, label, status }, fetchImpl = fetch, clock = timers) {
   let uivk = null;
   let tip = 0;
@@ -78,7 +78,7 @@ export function mountScan(doc, demo, { list, summary, label, status }, fetchImpl
     for (const note of listed) {
       if (!note.view) continue;
       try {
-        note.state.textContent = status({ memo: note.view, amount: note.amount, height: note.height, first });
+        note.state.textContent = status({ memo: note.view, amount: note.amount, height: note.height, address: note.address, first });
       } catch (error) {
         note.state.textContent = error instanceof Error ? error.message : String(error);
       }
@@ -101,7 +101,7 @@ export function mountScan(doc, demo, { list, summary, label, status }, fetchImpl
         ...(label ? [cell(labelText(addresses[i]), false)] : []),
         cell(txids[i], true),
       );
-      const item = { td: memo, pool: pools[i], index: indexes[i], amount: String(amounts[i]), height: result.height };
+      const item = { td: memo, pool: pools[i], index: indexes[i], amount: String(amounts[i]), height: result.height, address: addresses[i] };
       if (status) {
         item.state = cell("", false);
         row.append(item.state);
