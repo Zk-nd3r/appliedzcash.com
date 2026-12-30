@@ -79,13 +79,14 @@ def with_source(text):
 
 
 def main():
+    changed = 0
     for page in sorted(SITE.glob("protocol/*.html")):
         text = page.read_text(encoding="utf-8")
         if with_source(text) != text:
             page.write_text(with_source(text), encoding="utf-8")
+            changed += 1
     pages = sorted(p for p in SITE.glob("*.html") if p.name not in TOP)
     have = {f.stem for f in pages}
-    changed = 0
     for page in pages:
         text = page.read_text(encoding="utf-8")
 
