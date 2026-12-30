@@ -49,23 +49,20 @@
 
       <h2 id="confirmations">Confirmations</h2>
       <p>
-        The recommendation of ZIP 315 for an untrusted note that a shop receives is 10 confirmations.
-        For a trusted note from a transaction that the wallet made, the recommendation is 3 confirmations.
-        At 25-second blocks, 10 confirmations are about 4 minutes. Three confirmations are about 75 seconds.
+        The recommendation in ZIP 315 (draft) for a payment from a customer is 10 confirmations, about 4 minutes. See
+        <a href="../../confirmations/reference/#confirmations">Confirmations</a>.
       </p>
 
       <h2 id="expiry">Expiry</h2>
       <p>
-        From NU7 activation, the default expiry delta is 120 blocks, about 50 minutes at 25-second blocks (ZIP 218). A node rejects a transaction after its expiry height.
+        The default expiry delta is 120 blocks, about 50 minutes. See
+        <a href="../../confirmations/reference/#expiry">Expiry</a>.
       </p>
 
       <h2 id="block-limits">Block limits</h2>
       <p>
-        The shielded limits are constants in ZIP 218.
-        <code>OrchardProtocolBlockActionLimit</code> is 330 actions per block.
-        <code>SaplingBlockIOLimit</code> is 300.
-        <code>GlobalShieldedBudget</code> is 330 actions per block across the pools.
-        The actions of an Ironwood transaction count against that shared budget. Thus, in a busy block, a large transaction can wait longer.
+        All shielded pools share a budget of 330 units per block. See
+        <a href="../../confirmations/reference/#block-limits">Block limits</a>.
       </p>
 
       <h2 id="limits">Limits</h2>

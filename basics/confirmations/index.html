@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="doc-kind" content="explanation" />
+    <title>Confirmations and expiry of a Zcash transaction | Applied Zcash</title>
+    <meta name="description" content="An app waits for confirmations before it uses a payment. See what a reorg does, what the expiry height is, and when an app can send a payment again." />
+    <link rel="canonical" href="https://appliedzcash.com/basics/confirmations/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Applied Zcash" />
+    <meta property="og:title" content="Confirmations and expiry of a Zcash transaction" />
+    <meta property="og:description" content="An app waits for confirmations before it uses a payment. See what a reorg does, what the expiry height is, and when an app can send a payment again." />
+    <meta property="og:url" content="https://appliedzcash.com/basics/confirmations/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content="https://appliedzcash.com/images/og/confirmations.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Confirmations and expiry of a Zcash transaction. Applied Zcash." />
+    <meta name="twitter:image:alt" content="Confirmations and expiry of a Zcash transaction. Applied Zcash." />
+    <meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1011" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../images/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Confirmations and expiry", "description": "An app waits for confirmations before it uses a payment. See what a reorg does, what the expiry height is, and when an app can send a payment again.", "url": "https://appliedzcash.com/basics/confirmations/", "inLanguage": "en", "about": {"@type": "Thing", "name": "Zcash", "sameAs": "https://en.wikipedia.org/wiki/Zcash"}, "isPartOf": {"@type": "WebSite", "name": "Applied Zcash", "url": "https://appliedzcash.com/"}, "image": "https://appliedzcash.com/images/og/confirmations.png", "author": {"@type": "Organization", "name": "Applied Zcash", "url": "https://appliedzcash.com/"}, "publisher": {"@type": "Organization", "name": "Applied Zcash", "url": "https://appliedzcash.com/", "logo": "https://appliedzcash.com/images/apple-touch-icon.png", "sameAs": ["https://github.com/appliedzcash"]}, "license": "https://creativecommons.org/publicdomain/zero/1.0/"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Basics", "item": "https://appliedzcash.com/basics/"}, {"@type": "ListItem", "position": 2, "name": "Confirmations and expiry", "item": "https://appliedzcash.com/basics/confirmations/"}]}</script>
+    <link rel="preload" href="../../fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../styles/main.css" />
+    <script type="module" src="../../scripts/site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Go to the content</a>
+    <header>
+      <a class="site-name" href="../../"><svg class="mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.75" /><circle cx="15.25" cy="15.25" r="2.75" /></svg>Applied Zcash</a>
+      <nav><a href="../../basics/">Basics</a> <a href="../../patterns/">Patterns</a> <a href="../../wishlist/">Wishlist</a> <a href="https://github.com/appliedzcash/appliedzcash.com">GitHub</a></nav>
+    </header>
+    <main id="main">
+      <nav aria-label="Breadcrumb">
+        <a href="../">Basics</a> / <span aria-current="page">Confirmations and expiry</span>
+      </nav>
+      <nav class="topic-tabs" aria-label="Confirmations and expiry pages">
+        <a href="./" aria-current="page">Explanation</a>
+        <a href="reference/">Reference</a>
+      </nav>
+      <p class="kicker">Basic</p>
+      <h1>Confirmations and expiry</h1>
+      <p class="lede">
+        An app waits for confirmations before it uses a payment. It uses the expiry height to know when it can
+        send a payment again.
+      </p>
+
+      <h2 id="confirmations">Confirmations</h2>
+      <p>
+        A transaction has one confirmation when it is in the last block of the chain. It has one more confirmation after
+        each new block.
+      </p>
+      <p>
+        Two miners can find a block at the same height. Nodes keep the chain with the most work. Thus, nodes sometimes
+        replace the last blocks. This change is a reorganization, or reorg. A transaction in a replaced block can have
+        zero confirmations again.
+      </p>
+      <p>
+        With more confirmations, the transaction is less likely to be removed in a reorg. Thus, a wallet waits before it spends
+        a new note. A shop waits before it marks an order paid.
+      </p>
+
+      <h2 id="policy">Two numbers in one policy</h2>
+      <p>
+        The number of confirmations is a policy of each wallet. The recommended policy is in ZIP 315, which is a draft.
+        It has two numbers:
+      </p>
+      <ul>
+        <li>
+          <strong>Untrusted notes: 10 confirmations.</strong> These notes are from other people. If the payment is removed
+          in a reorg, the receiver may have to ask the sender to pay again.
+        </li>
+        <li>
+          <strong>Trusted notes: 3 confirmations.</strong> These notes are from transactions that the same wallet made,
+          such as change. After a reorg, the wallet can still recover the funds.
+        </li>
+      </ul>
+      <p>
+        With 25-second blocks, 10 confirmations are about 4 minutes. Show the policy to the user. Thus, the user knows why
+        a new payment is visible before it is spendable.
+      </p>
+
+      <h2 id="expiry">Expiry</h2>
+      <p>
+        The wallet that makes a transaction puts an expiry height in it. The block at that height is the last block that
+        can contain the transaction. After that block, nodes remove the transaction from the mempool.
+      </p>
+      <p>
+        The default expiry delta is 120 blocks, about 50 minutes. A wallet can use a different value. Thus, an app must read the
+        expiry height of its own transaction.
+      </p>
+      <p>
+        An expiry height of 0 means that the transaction has no expiry. While its notes are unspent, miners can put it in a
+        block until the next network upgrade.
+      </p>
+
+      <h2 id="send-again">When can an app send a payment again?</h2>
+      <p>
+        An app sends a payment, and the payment is in no block yet. If the app makes a second transaction from different
+        notes, miners can mine both transactions. Thus, the receiver can get two payments.
+      </p>
+      <p>
+        Each transaction for the same payment is an attempt. Keep the <a href="../transaction-ids/">transaction ID</a> of
+        each attempt, and look for all of them on the chain. An older attempt can be the one that is mined.
+      </p>
+      <h3 id="same-transaction">Send the same transaction again</h3>
+      <p>
+        Before the expiry height, an app can send the same transaction again, byte for byte. The notes are the same. Thus,
+        the receiver gets at most one payment.
+      </p>
+      <h3 id="wait">Wait until each attempt expires</h3>
+      <p>Use different notes only when these two conditions are true for each earlier attempt:</p>
+      <ul>
+        <li>The attempt is in no block up to its expiry height.</li>
+        <li>The block at that height has the confirmations of the app's policy, for example 10.</li>
+      </ul>
+      <p>
+        The second condition is advice from this site. The block at the expiry height can be replaced in a reorg. Thus, a
+        miner can still put the attempt in the new block. With more confirmations, this is less likely.
+      </p>
+      <p>
+        The wallet must be synchronized for both conditions. A wallet that is behind the chain can miss the attempt.
+      </p>
+      <p>
+        An attempt with an expiry height of 0 has no height to wait for. For that payment, do not use different notes.
+        Thus, give each payment an expiry height.
+      </p>
+      <h3 id="shared-note">Share a note with each attempt</h3>
+      <p>
+        Nodes accept the nullifier of a note one time only. In a new transaction, an app can spend a note of each earlier
+        attempt. Thus, at most one of these transactions can be mined. A note from only the last attempt is not sufficient.
+      </p>
+      <p>
+        Some wallets do not permit this method. In ZIP 315 (draft), a wallet must not spend a note that is an input of
+        another unexpired transaction of that wallet. The <code>zcash_client_sqlite</code> crate does not select such a
+        note. Thus, use this method only in an app that selects its own notes.
+      </p>
+
+      <h2 id="block-limits">A transaction that is too large</h2>
+      <p>
+        Each block has a limit for shielded data. When blocks are full, miners put a transaction below the limit in a
+        later block. The transaction can expire before that block.
+      </p>
+      <p>
+        A transaction that is above a limit by itself is never mined. A wallet must divide such a payment into smaller
+        transactions. Each of these transactions is a separate payment, with its own attempts. The limits are in
+        the <a href="reference/#block-limits">reference</a>.
+      </p>
+
+      <a class="next-step" href="reference/">
+        <span class="next-step-label">Next step: Reference</span>
+        <strong>Confirmations and expiry reference</strong>
+        <span>Find the numbers, the formulas for each height and the block limits.</span>
+      </a>
+      <nav class="pager" aria-label="Pages">
+        <a class="prev" href="../shop-payment/"><span>Previous</span>Shop payments</a>
+        <a class="next" href="../transaction-ids/"><span>Next</span>Transaction IDs</a>
+      </nav>
+      <p class="edit"><a href="https://github.com/appliedzcash/appliedzcash.com/blob/main/basics/confirmations/index.html">Change this page on GitHub</a></p>
+    </main>
+    <footer>
+      <p>
+        Applied Zcash is a community site. Anyone can propose a pattern. The
+        <a href="https://github.com/appliedzcash/appliedzcash.com">source</a> is on GitHub.
+      </p>
+      <p class="licenses">
+        Text: <a href="https://github.com/appliedzcash/appliedzcash.com/blob/main/LICENSE-CC0">CC0 1.0</a>. Code: <a href="https://github.com/appliedzcash/appliedzcash.com/blob/main/LICENSE">0BSD</a>. The demos include
+        crates under their own licenses: <a href="../../wasm/notices.html">notices</a>.
+      </p>
+    </footer>
+  </body>
+</html>
