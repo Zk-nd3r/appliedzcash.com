@@ -131,12 +131,12 @@
       </p>
       <h3 id="shared-note">Share a note with each attempt</h3>
       <p>
-        Nodes accept the nullifier of a note one time only. A new transaction can spend a note of each earlier attempt.
-        Thus, at most one of these transactions can be mined. A note from only the last attempt is not sufficient.
+        Nodes accept the nullifier of a note one time only. In a new transaction, an app can spend a note of each earlier
+        attempt. Thus, at most one of these transactions can be mined. A note from only the last attempt is not sufficient.
       </p>
       <p>
-        Some wallets do not permit this method. In ZIP 315 (draft), a wallet must not spend a note that another
-        unexpired transaction of that wallet spends. The <code>zcash_client_sqlite</code> crate does not select such a
+        Some wallets do not permit this method. In ZIP 315 (draft), a wallet must not spend a note that is an input of
+        another unexpired transaction of that wallet. The <code>zcash_client_sqlite</code> crate does not select such a
         note. Thus, use this method only in an app that selects its own notes.
       </p>
 
