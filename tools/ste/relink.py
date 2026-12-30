@@ -4,6 +4,7 @@
 Usage: relink.py
 A link to https://zips.z.cash/zip-NNNN becomes a relative link when zips/zip-NNNN.html exists.
 The link to a page's own source in its ste-note stays on zips.z.cash.
+The ste-note of each page gets a sentence with the source commit from the ste-source tag of the page.
 """
 import pathlib
 import re
@@ -11,6 +12,9 @@ import re
 SITE = pathlib.Path(__file__).resolve().parent.parent.parent / "zips"
 TOP = ("index.html", "rules.html")   # pages of the section that are not a ZIP
 SOURCE_ZIP_FILES = 144  # ZIP files at the source commit
+SOURCE_DATE = "2026-11-19"  # the date of the source commit; check.py compares it with the clone
+NOTICE = re.compile(r'<p class="ste-note">.*?</p>', re.S)
+SENTENCE = re.compile(r"This page is from <code>zcash/zips</code> at commit <code>[^<]*</code> \([^)]*\)\. ?")
 
 # The groups of the index page, in reading order: (key, label, description).
 GROUPS = [
@@ -53,10 +57,36 @@ def group_of(status, category):
     return "wallets"
 
 
+def source_commit(text):
+    """The commit of the ste-source tag of a page, or None when the page has no correct tag."""
+    tag = re.search(r'<meta name="ste-source" content="[^"@]+@([0-9a-f]{10,40})"', text)
+    return tag.group(1) if tag else None
+
+
+def source_sentence(commit):
+    """The sentence of the ste-note that has the source commit and its date."""
+    return f"This page is from <code>zcash/zips</code> at commit <code>{commit}</code> ({SOURCE_DATE})."
+
+
+def with_source(text):
+    """Put the source sentence before "The <a" of the ste-note. All older source sentences go."""
+    commit = source_commit(text)
+    note = NOTICE.search(text)
+    if not commit or not note or "The <a " not in note.group(0):
+        return text
+    text = SENTENCE.sub("", text)
+    return NOTICE.sub(lambda m: m.group(0).replace("The <a ", source_sentence(commit) + " The <a ", 1), text, count=1)
+
+
 def main():
+    changed = 0
+    for page in sorted(SITE.glob("protocol/*.html")):
+        text = page.read_text(encoding="utf-8")
+        if with_source(text) != text:
+            page.write_text(with_source(text), encoding="utf-8")
+            changed += 1
     pages = sorted(p for p in SITE.glob("*.html") if p.name not in TOP)
     have = {f.stem for f in pages}
-    changed = 0
     for page in pages:
         text = page.read_text(encoding="utf-8")
 
@@ -67,6 +97,7 @@ def main():
         own = re.escape(f'href="{page.stem}.html"')
         new = re.sub(r'(<p class="ste-note">.*?)' + own,
                      lambda m: m.group(1) + f'href="https://zips.z.cash/{page.stem}"', new, count=1, flags=re.S)
+        new = with_source(new)
         if new != text:
             page.write_text(new, encoding="utf-8")
             changed += 1

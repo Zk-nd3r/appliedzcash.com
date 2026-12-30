@@ -10,8 +10,12 @@ import argparse
 import collections
 import pathlib
 import re
+import subprocess
 import sys
 from html.parser import HTMLParser
+
+sys.dont_write_bytecode = True   # the import of relink.py adds no cache folder to the repository
+import relink  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SITE = ROOT / "zips"
@@ -371,6 +375,29 @@ def check_links(page, path):
     return errors
 
 
+def source_commit(upstream):
+    """The commit and the commit date of the source clone, or None when the folder has no commit."""
+    git = subprocess.run(["git", "-C", str(upstream), "-c", "log.showSignature=false", "log", "-1", "--format=%H %cs"],
+                         capture_output=True, text=True)
+    return git.stdout.split() if git.returncode == 0 else None
+
+
+def check_notice(text, source, head):
+    """The page has one ste-note with the source sentence of relink.py, and the source clone is at that commit."""
+    shown = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    commit = relink.source_commit(shown)
+    if not commit or (source or "").partition("@")[2] != commit or shown.count('name="ste-source"') != 1:
+        return ["the page does not have one ste-source tag with a path and a commit of 10 to 40 hexadecimal digits"]
+    errors = []
+    if not head[0].startswith(commit):
+        errors.append(f"ste-source commit {commit}: the source clone is at {head[0][:10]}")
+    sentence = relink.source_sentence(commit)
+    if shown.count('<p class="ste-note">') != 1 or sentence not in shown \
+            or relink.with_source(shown) != shown or relink.with_source(text) != text:
+        errors.append(f'the source sentence is not correct before "The <a" of the ste-note (run relink.py): {sentence}')
+    return errors
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--upstream", type=pathlib.Path, required=True)
@@ -380,14 +407,23 @@ def main():
     pages = args.pages or sorted(p for p in SITE.glob("*.html") if p.name not in TOP) \
         + sorted(SITE.glob("protocol/*.html")) + [SITE / "rules.html", SITE / "index.html"]
     failed = 0
+    head = source_commit(args.upstream)
+    if not head:
+        sys.exit(f"ERROR the source clone has no commit: {args.upstream}")
+    if relink.SOURCE_DATE != head[1]:
+        print(f"FAIL SOURCE_DATE in relink.py is {relink.SOURCE_DATE}: the date of the source commit is {head[1]}")
+        failed = 1
     for path in pages:
         page = Page()
-        page.feed(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        page.feed(text)
         errors, passive, math = check_prose(page, args.v)
         info = []
         if page.source:
             e, info = check_source(page, args.upstream, math)
             errors += e
+        if page.source or path.resolve() not in [SITE / name for name in TOP]:
+            errors += check_notice(text, page.source, head)
         errors += check_links(page, path)
         print(f"{'FAIL' if errors else 'ok  '} {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}"
               f"  ({len(errors)} errors, {passive} passive to review)")
