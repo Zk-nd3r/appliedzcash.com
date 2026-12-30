@@ -46,7 +46,7 @@
       <h1>Confirmations and expiry</h1>
       <p class="lede">
         An app waits for confirmations before it uses a payment. It uses the expiry height to know when it can
-        make a payment again.
+        send a payment again.
       </p>
 
       <h2 id="confirmations">Confirmations</h2>
@@ -126,7 +126,8 @@
         The wallet must be synchronized for both conditions. A wallet that is behind the chain can miss the attempt.
       </p>
       <p>
-        An attempt with an expiry height of 0 has no height to wait for. Thus, give each payment an expiry height.
+        An attempt with an expiry height of 0 has no height to wait for. For that payment, do not use different notes.
+        Thus, give each payment an expiry height.
       </p>
       <h3 id="shared-note">Share a note with each attempt</h3>
       <p>
@@ -134,9 +135,9 @@
         Thus, at most one of these transactions can be mined. A note from only the last attempt is not sufficient.
       </p>
       <p>
-        Some wallets do not permit this method. In ZIP 315 (draft), a wallet must not spend a note of its own unexpired
-        transaction. The <code>zcash_client_sqlite</code> crate selects different notes. Thus, use this method only in an
-        app that selects its own notes.
+        Some wallets do not permit this method. In ZIP 315 (draft), a wallet must not spend a note that another
+        unexpired transaction of that wallet spends. The <code>zcash_client_sqlite</code> crate does not select such a
+        note. Thus, use this method only in an app that selects its own notes.
       </p>
 
       <h2 id="block-limits">A transaction that is too large</h2>
@@ -146,7 +147,8 @@
       </p>
       <p>
         A transaction that is above a limit by itself is never mined. A wallet must divide such a payment into smaller
-        transactions. Each of these transactions has its own attempts. The limits are in the <a href="reference/#block-limits">reference</a>.
+        transactions. Each of these transactions is a separate payment, with its own attempts. The limits are in
+        the <a href="reference/#block-limits">reference</a>.
       </p>
 
       <a class="next-step" href="reference/">
