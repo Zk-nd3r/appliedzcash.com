@@ -58,7 +58,8 @@
       </table>
       <p>
         These numbers are the defaults of <code>ConfirmationsPolicy</code> in the <code>zcash_client_backend</code> crate.
-        A service must not rely on a transaction with zero confirmations (ZIP 203).
+        A service must not rely on a transaction with zero confirmations (ZIP 203). The wait is longer after a wallet
+        shields transparent funds (ZIP 315).
       </p>
 
       <h2 id="expiry">Expiry</h2>
@@ -67,13 +68,13 @@
           <tr><th scope="col">Value</th><th scope="col">Meaning</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">120 blocks</th><td>Default from NU7, about 50 minutes. Before NU7, the default was 40 blocks.</td></tr>
+          <tr><th scope="row">120 blocks</th><td>Default expiry delta from NU7, about 50 minutes. Before NU7, the default was 40 blocks.</td></tr>
           <tr><th scope="row">0</th><td>No expiry.</td></tr>
           <tr><th scope="row">499999999</th><td>Maximum expiry height.</td></tr>
         </tbody>
       </table>
       <p>
-        A wallet adds the default to the target height, which is the height of the next block. The field of the
+        A wallet adds the delta to the target height, which is the height of the next block. The field of the
         transaction is <code>nExpiryHeight</code>.
       </p>
 
@@ -91,16 +92,18 @@
           <tr><th scope="row">The transaction has <code>c</code> confirmations</th><td><code>tip ≥ h + c − 1</code></td></tr>
           <tr><th scope="row">Default expiry height</th><td><code>tip + 1 + 120</code></td></tr>
           <tr><th scope="row">Last block for expiry height <code>N</code></th><td><code>N</code></td></tr>
-          <tr><th scope="row">Retry with different notes</th><td><code>tip ≥ N + c − 1</code></td></tr>
+          <tr><th scope="row">Use different notes for the same payment</th><td><code>tip ≥ N + c − 1</code></td></tr>
         </tbody>
       </table>
       <p>
-        The last row is advice from this site. The transaction must also be in no block up to <code>N</code>. See
-        <a href="../#retry">When can an app send a payment again?</a>
+        The last row is advice from this site, for each earlier attempt. The attempt must also be in no block up to
+        <code>N</code>. See <a href="../#wait">Wait until each attempt expires</a>. The last two rows are only for an
+        <code>N</code> above 0.
       </p>
       <p>
-        For example, a wallet makes a transaction when the tip is 3,600,000. The default expiry height is 3,600,121. With
-        10 confirmations, an app can retry with different notes when the tip is 3,600,130. That is about 54 minutes later.
+        For example, a wallet makes a transaction when the tip is 3,600,000. The default expiry height is 3,600,121.
+        The policy has 10 confirmations. If the transaction is in no block up to 3,600,121, the app waits until the tip is
+        3,600,130. Then it can use different notes. That is about 54 minutes later.
       </p>
 
       <h2 id="block-limits">Block limits</h2>
@@ -117,8 +120,8 @@
         </tbody>
       </table>
       <p>
-        Each action, Sapling spend and Sapling output uses one unit of the shared budget. For example, a transaction with
-        200 Orchard actions and 200 Ironwood actions uses 400 units. It is never mined.
+        The cost of each action, Sapling spend and Sapling output is one unit of the shared budget. For example, 200 Orchard
+        actions and 200 Ironwood actions in one transaction are 400 units. That transaction is never mined.
       </p>
 
       <h2 id="limits">Limits</h2>

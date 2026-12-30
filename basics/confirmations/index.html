@@ -45,8 +45,8 @@
       <p class="kicker">Basic</p>
       <h1>Confirmations and expiry</h1>
       <p class="lede">
-        An app waits for confirmations before it uses a payment. It uses the expiry height to know when a payment
-        can no longer be mined.
+        An app waits for confirmations before it uses a payment. It uses the expiry height to know when it can
+        make a payment again.
       </p>
 
       <h2 id="confirmations">Confirmations</h2>
@@ -56,11 +56,11 @@
       </p>
       <p>
         Two miners can find a block at the same height. Nodes keep the chain with the most work. Thus, nodes sometimes
-        replace the last blocks. This change is a reorganization, or reorg. A transaction in a replaced block can go
-        back to zero confirmations.
+        replace the last blocks. This change is a reorganization, or reorg. A transaction in a replaced block can have
+        zero confirmations again.
       </p>
       <p>
-        With more confirmations, a reorg is less likely to remove the transaction. Thus, a wallet waits before it spends
+        With more confirmations, the transaction is less likely to be removed in a reorg. Thus, a wallet waits before it spends
         a new note. A shop waits before it marks an order paid.
       </p>
 
@@ -71,16 +71,16 @@
       </p>
       <ul>
         <li>
-          <strong>Untrusted notes: 10 confirmations.</strong> These notes come from other people. If a reorg removes the
-          payment, the receiver may have to ask the sender to pay again.
+          <strong>Untrusted notes: 10 confirmations.</strong> These notes are from other people. If the payment is removed
+          in a reorg, the receiver may have to ask the sender to pay again.
         </li>
         <li>
-          <strong>Trusted notes: 3 confirmations.</strong> These notes come from transactions that the same wallet made,
+          <strong>Trusted notes: 3 confirmations.</strong> These notes are from transactions that the same wallet made,
           such as change. After a reorg, the wallet can still recover the funds.
         </li>
       </ul>
       <p>
-        With 25-second blocks, 10 confirmations are about 4 minutes. Show the policy to the user. Then the user knows why
+        With 25-second blocks, 10 confirmations are about 4 minutes. Show the policy to the user. Thus, the user knows why
         a new payment is visible before it is spendable.
       </p>
 
@@ -90,57 +90,63 @@
         can contain the transaction. After that block, nodes remove the transaction from the mempool.
       </p>
       <p>
-        The default expiry is 120 blocks, about 50 minutes. A wallet can use a different value. Thus, an app must read the
+        The default expiry delta is 120 blocks, about 50 minutes. A wallet can use a different value. Thus, an app must read the
         expiry height of its own transaction.
       </p>
       <p>
-        An expiry height of 0 means that the transaction has no expiry. Miners can put it in a block at any later time,
-        while its notes are unspent.
+        An expiry height of 0 means that the transaction has no expiry. While its notes are unspent, miners can put it in a
+        block until the next network upgrade.
       </p>
 
-      <h2 id="retry">When can an app send a payment again?</h2>
+      <h2 id="send-again">When can an app send a payment again?</h2>
       <p>
-        An app sends a payment, and the payment is in no block yet. The app makes a second transaction from different
-        notes. Then miners can mine both transactions, and the receiver gets two payments.
+        An app sends a payment, and the payment is in no block yet. If the app makes a second transaction from different
+        notes, miners can mine both transactions. Thus, the receiver can get two payments.
       </p>
-      <p>An app can prevent this in two ways.</p>
-      <h3 id="wait">Wait until the first payment expires</h3>
-      <p>The first payment can no longer be mined when these two conditions are true:</p>
+      <p>
+        Each transaction for the same payment is an attempt. Keep the <a href="../transaction-ids/">transaction ID</a> of
+        each attempt, and look for all of them on the chain. An older attempt can be the one that is mined.
+      </p>
+      <h3 id="same-transaction">Send the same transaction again</h3>
+      <p>
+        Before the expiry height, an app can send the same transaction again, byte for byte. The notes are the same. Thus,
+        the receiver gets at most one payment.
+      </p>
+      <h3 id="wait">Wait until each attempt expires</h3>
+      <p>Use different notes only when these two conditions are true for each earlier attempt:</p>
       <ul>
-        <li>The transaction is in no block up to its expiry height.</li>
-        <li>The block at the expiry height has the confirmations of the app's policy, for example 10.</li>
+        <li>The attempt is in no block up to its expiry height.</li>
+        <li>The block at that height has the confirmations of the app's policy, for example 10.</li>
       </ul>
       <p>
-        The second condition is advice from this site. It is not in a ZIP. A reorg can replace the block at the expiry
-        height. Then a miner can put the transaction in the new block.
+        The second condition is advice from this site. The block at the expiry height can be replaced in a reorg. Thus, a
+        miner can still put the attempt in the new block. With more confirmations, this is less likely.
       </p>
       <p>
-        The wallet must be synchronized for both conditions. A wallet that is behind the chain can miss the
-        transaction.
-      </p>
-      <p>A transaction with an expiry height of 0 has no height to wait for. For that transaction, use a shared note.</p>
-      <h3 id="shared-note">Share a note with each earlier attempt</h3>
-      <p>
-        The app makes a new transaction that spends a note of the first one. Nodes accept the nullifier of a note one
-        time only. Thus, at most one of the two transactions can be mined.
+        The wallet must be synchronized for both conditions. A wallet that is behind the chain can miss the attempt.
       </p>
       <p>
-        After more than one attempt, the new transaction must share a note with every earlier attempt. A note from only
-        the last attempt is not sufficient, because an older attempt can still be mined.
+        An attempt with an expiry height of 0 has no height to wait for. Thus, give each payment an expiry height.
+      </p>
+      <h3 id="shared-note">Share a note with each attempt</h3>
+      <p>
+        Nodes accept the nullifier of a note one time only. A new transaction can spend a note of each earlier attempt.
+        Thus, at most one of these transactions can be mined. A note from only the last attempt is not sufficient.
       </p>
       <p>
-        An app can also send the same transaction again, byte for byte. The notes are the same. Thus, the receiver gets
-        one payment only.
+        Some wallets do not permit this method. In ZIP 315 (draft), a wallet must not spend a note of its own unexpired
+        transaction. The <code>zcash_client_sqlite</code> crate selects different notes. Thus, use this method only in an
+        app that selects its own notes.
       </p>
 
       <h2 id="block-limits">A transaction that is too large</h2>
       <p>
-        Each block has a limit for shielded data. When blocks are full, a transaction below the limit waits for a later
-        block. It can expire before that block.
+        Each block has a limit for shielded data. When blocks are full, miners put a transaction below the limit in a
+        later block. The transaction can expire before that block.
       </p>
       <p>
         A transaction that is above a limit by itself is never mined. A wallet must divide such a payment into smaller
-        transactions. The limits are in the <a href="reference/#block-limits">reference</a>.
+        transactions. Each of these transactions has its own attempts. The limits are in the <a href="reference/#block-limits">reference</a>.
       </p>
 
       <a class="next-step" href="reference/">
